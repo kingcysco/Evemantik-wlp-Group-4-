@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Evemantik – My Tickets</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --brand-orange: #E8471A;
+      --brand-orange-hover: #c93c14;
+      --brand-dark: #1A1A2E;
+      --sidebar-width: 240px;
+      --topbar-h: 64px;
+      --text-primary: #111827;
+      --text-muted: #6B7280;
+      --border: #E5E7EB;
+      --bg-page: #F9FAFB;
+      --card-bg: #ffffff;
+      --footer-bg: #1A1A2E;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg-page); color: var(--text-primary); min-height: 100vh; }
+
+    /* TOPBAR */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: var(--topbar-h);
+      background: var(--card-bg); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px; z-index: 1000;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .logo-text { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.5px; }
+    .logo-text span { color: var(--brand-orange); }
+    .hamburger-btn { display: none; background: none; border: none; font-size: 1.4rem; color: var(--text-primary); cursor: pointer; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .search-bar {
+      display: flex; align-items: center; background: var(--bg-page);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 12px; gap: 8px; width: 240px;
+    }
+    .search-bar input { border: none; background: transparent; font-size: 0.85rem; color: var(--text-muted); outline: none; width: 100%; }
+    .search-bar i { color: var(--text-muted); font-size: 0.9rem; }
+    .notif-btn {
+      position: relative; width: 38px; height: 38px;
+      background: var(--bg-page); border: 1px solid var(--border); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .notif-btn i { font-size: 1rem; color: var(--text-muted); }
+    .notif-badge {
+      position: absolute; top: 5px; right: 5px; width: 8px; height: 8px;
+      background: var(--brand-orange); border-radius: 50%; border: 1.5px solid white;
+    }
+    .user-chip {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--bg-page); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; cursor: pointer;
+    }
+    .avatar-sm {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--brand-dark); color: white;
+      font-size: 0.7rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .user-chip span { font-size: 0.85rem; font-weight: 500; }
+    .user-chip i { font-size: 0.75rem; color: var(--text-muted); }
+
+    /* LAYOUT */
+    .layout { display: flex; padding-top: var(--topbar-h); min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-width); background: var(--card-bg);
+      border-right: 1px solid var(--border);
+      position: fixed; top: var(--topbar-h); left: 0; bottom: 0;
+      overflow-y: auto; display: flex; flex-direction: column;
+      z-index: 900; transition: transform 0.25s ease;
+    }
+    .sidebar-nav { flex: 1; padding: 12px 0; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 16px; font-size: 0.875rem;
+      color: var(--text-primary); text-decoration: none; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .nav-item:hover { background: var(--bg-page); }
+    .nav-item.active { background: var(--brand-dark); color: white; border-radius: 8px; margin: 0 8px; }
+    .nav-item i { font-size: 1rem; flex-shrink: 0; }
+    .nav-divider { height: 1px; background: var(--border); margin: 8px 0; }
+
+    .vendor-card {
+      margin: 12px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 10px; padding: 14px;
+    }
+    .vendor-card h6 { font-size: 0.85rem; font-weight: 600; color: #16A34A; margin-bottom: 6px; }
+    .vendor-card p  { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px; }
+    .btn-get-started {
+      display: inline-block; background: #22C55E; color: white;
+      font-size: 0.82rem; font-weight: 600; border: none; border-radius: 8px;
+      padding: 8px 18px; cursor: pointer; text-decoration: none;
+    }
+    .btn-get-started:hover { background: #16a34a; color: white; }
+
+    .unlock-card {
+      margin: 12px; background: #FFF4EF; border: 1px solid #FDD5C7; border-radius: 10px; padding: 14px;
+    }
+    .unlock-card h6 { font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    .unlock-card p  { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px; }
+    .btn-create-event {
+      display: inline-block; background: var(--brand-orange); color: white;
+      font-size: 0.82rem; font-weight: 600; border: none; border-radius: 8px;
+      padding: 8px 16px; cursor: pointer; text-decoration: none;
+    }
+    .btn-create-event:hover { background: var(--brand-orange-hover); color: white; }
+
+    .sidebar-user {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 16px; border-top: 1px solid var(--border);
+    }
+    .avatar-sidebar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--brand-dark); color: white;
+      font-size: 0.72rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .sidebar-user-info strong { font-size: 0.82rem; font-weight: 600; display: block; }
+    .sidebar-user-info span   { font-size: 0.75rem; color: var(--text-muted); }
+
+    /* MAIN */
+    .main {
+      margin-left: var(--sidebar-width); flex: 1;
+      padding: 28px 24px; display: flex; flex-direction: column; gap: 24px;
+    }
+    .page-header h1 { font-size: 1.35rem; font-weight: 700; }
+    .page-header p  { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+
+    .section-heading {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 1rem; font-weight: 700; margin-bottom: 14px;
+    }
+    .count-badge {
+      background: var(--brand-orange); color: white;
+      font-size: 0.72rem; font-weight: 700;
+      border-radius: 50%; width: 22px; height: 22px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .count-badge.gray { background: var(--text-muted); }
+
+    /* TICKET GRID */
+    .tickets-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; }
+
+    .ticket-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden;
+      border-left: 4px solid var(--brand-orange);
+      display: flex; flex-direction: column;
+      transition: box-shadow 0.2s;
+    }
+    .ticket-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    .ticket-card-inner { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .ticket-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .ticket-top-left { flex: 1; }
+
+    .status-tag {
+      display: inline-block; font-size: 0.72rem; font-weight: 600;
+      padding: 2px 8px; border-radius: 4px; margin-bottom: 6px;
+    }
+    .status-tag.upcoming { color: var(--brand-orange); background: #FFF4EF; }
+    .status-tag.past     { color: var(--text-muted);   background: #F3F4F6; }
+
+    .ticket-title { font-size: 0.97rem; font-weight: 700; }
+
+    .ticket-thumb {
+      width: 58px; height: 58px; border-radius: 8px;
+      background: var(--bg-page); border: 1px solid var(--border);
+      overflow: hidden; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ticket-thumb svg { width: 46px; height: 46px; }
+
+    .ticket-meta { display: flex; flex-direction: column; gap: 4px; }
+    .ticket-meta-row { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--text-muted); }
+    .ticket-meta-row i { font-size: 0.82rem; color: var(--brand-orange); flex-shrink: 0; }
+
+    .ticket-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px 14px; flex-wrap: wrap; gap: 8px;
+    }
+    .ticket-code { font-size: 0.75rem; color: var(--text-muted); }
+    .ticket-actions { display: flex; gap: 8px; }
+
+    .btn-download {
+      display: flex; align-items: center; gap: 5px;
+      background: white; color: var(--text-primary);
+      border: 1px solid var(--border); border-radius: 7px;
+      padding: 6px 12px; font-size: 0.78rem; font-weight: 500;
+      cursor: pointer; text-decoration: none; transition: background 0.15s;
+    }
+    .btn-download:hover { background: var(--bg-page); }
+    .btn-view-event {
+      display: flex; align-items: center; gap: 5px;
+      background: var(--brand-dark); color: white; border: none;
+      border-radius: 7px; padding: 6px 12px;
+      font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: background 0.15s;
+    }
+    .btn-view-event:hover { background: #2d2d4a; color: white; }
+
+    /* PAST TICKETS */
+    .past-tickets-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; }
+    .past-ticket-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+      display: flex; align-items: center; gap: 14px;
+      opacity: 0.78; transition: opacity 0.2s;
+    }
+    .past-ticket-card:hover { opacity: 1; }
+    .past-thumb {
+      width: 50px; height: 50px; border-radius: 8px;
+      background: #F3F4F6; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .past-thumb svg { width: 38px; height: 38px; }
+    .past-info h6 { font-size: 0.88rem; font-weight: 600; margin-bottom: 2px; }
+    .past-info small { font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 6px; }
+
+    /* OVERLAY */
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 850; }
+    .sidebar-overlay.visible { display: block; }
+
+    /* FOOTER */
+    footer { background: var(--footer-bg); color: white; padding: 52px 40px 28px; margin-top: auto; }
+    .footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 40px; margin-bottom: 36px; }
+    .footer-brand h3 { font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+    .footer-brand p  { font-size: 0.83rem; color: rgba(255,255,255,0.6); max-width: 240px; line-height: 1.6; }
+    .footer-email-row { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+    .footer-email-input {
+      flex: 1; min-width: 160px; background: transparent;
+      border: 1px solid rgba(255,255,255,0.25); border-radius: 8px;
+      color: white; padding: 9px 14px; font-size: 0.83rem; outline: none;
+    }
+    .footer-email-input::placeholder { color: rgba(255,255,255,0.45); }
+    .btn-subscribe {
+      background: var(--brand-orange); color: white; border: none;
+      border-radius: 8px; padding: 9px 20px; font-size: 0.83rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-subscribe:hover { background: var(--brand-orange-hover); }
+    .footer-nav h6 {
+      font-size: 0.82rem; font-weight: 600; color: rgba(255,255,255,0.5);
+      text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 14px;
+    }
+    .footer-link-btn {
+      display: block; background: transparent; border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 8px; color: white; padding: 8px 14px; font-size: 0.83rem;
+      font-weight: 500; text-align: center; cursor: pointer; margin-bottom: 8px;
+      text-decoration: none; transition: border-color 0.15s;
+    }
+    .footer-link-btn:hover { border-color: rgba(255,255,255,0.5); color: white; }
+    .footer-social { display: flex; flex-direction: column; gap: 10px; }
+    .social-link { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: rgba(255,255,255,0.8); text-decoration: none; }
+    .social-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .social-icon.x  { background: #000; }
+    .social-icon.fb { background: #1877F2; }
+    .social-icon.ig { background: linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); }
+    .social-icon.li { background: #0A66C2; }
+    .social-link:hover span { text-decoration: underline; }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.12); padding-top: 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      gap: 10px; font-size: 0.78rem; color: rgba(255,255,255,0.45);
+    }
+    .footer-bottom-links { display: flex; gap: 20px; }
+    .footer-bottom-links a { color: rgba(255,255,255,0.45); text-decoration: none; }
+    .footer-bottom-links a:hover { color: white; }
+
+    /* RESPONSIVE */
+    @media (max-width: 991px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; padding: 20px 16px; }
+      .hamburger-btn { display: block; }
+      .search-bar { width: 180px; }
+    }
+    @media (max-width: 768px) {
+      .tickets-grid { grid-template-columns: 1fr; }
+      .past-tickets-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; gap: 28px; }
+      .search-bar { display: none; }
+      footer { padding: 36px 20px 20px; }
+    }
+    @media (max-width: 480px) {
+      .topbar { padding: 0 14px; }
+      .main { padding: 16px 12px; }
+      .ticket-footer { flex-direction: column; align-items: flex-start; }
+      .ticket-actions { width: 100%; }
+      .btn-download, .btn-view-event { flex: 1; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open menu"><i class="bi bi-list"></i></button>
+    <div class="logo-text"><span>E</span>vemantik</div>
+  </div>
+  <div class="topbar-right">
+    <div class="search-bar">
+      <i class="bi bi-search"></i>
+      <input type="text" placeholder="Search events, people…" aria-label="Search"/>
+    </div>
+    <div class="notif-btn" role="button" aria-label="Notifications">
+      <i class="bi bi-bell"></i><span class="notif-badge"></span>
+    </div>
+    <div class="user-chip" role="button" aria-label="User menu">
+      <div class="avatar-sm">AO</div>
+      <span>Alex</span>
+      <i class="bi bi-chevron-down"></i>
+    </div>
+  </div>
+</header>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-nav">
+      <a href="#" class="nav-item"><i class="bi bi-house"></i> Home</a>
+      <a href="#" class="nav-item"><i class="bi bi-search"></i> Explore Events</a>
+      <a href="#" class="nav-item active"><i class="bi bi-ticket"></i> My Tickets</a>
+      <a href="#" class="nav-item"><i class="bi bi-bookmark"></i> Saved Events</a>
+      <a href="#" class="nav-item"><i class="bi bi-bell"></i> Notification</a>
+      <a href="#" class="nav-item"><i class="bi bi-person"></i> Profile</a>
+      <a href="#" class="nav-item"><i class="bi bi-question-circle"></i> Contact &amp; Support</a>
+    </div>
+    <div class="vendor-card">
+      <h6>Become a Vendor</h6>
+      <p>List your services and get booked by organizers</p>
+      <a href="#" class="btn-get-started">Get Started</a>
+    </div>
+    <div class="unlock-card">
+      <h6>Unlock Organizer</h6>
+      <p>Create your first event to unlock organizer tools</p>
+      <a href="#" class="btn-create-event">Create Event</a>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar-sidebar">AO</div>
+      <div class="sidebar-user-info">
+        <strong>Alex Okonkwo</strong>
+        <span>Attendee</span>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main">
+    <div class="page-header">
+      <h1>My Tickets</h1>
+      <p>Your event tickets &amp; QR codes</p>
+    </div>
+
+    <!-- UPCOMING -->
+    <section>
+      <div class="section-heading">
+        Upcoming <span class="count-badge">4</span>
+      </div>
+      <div class="tickets-grid">
+
+        <!-- DevFest Lagos -->
+        <div class="ticket-card">
+          <div class="ticket-card-inner">
+            <div class="ticket-top">
+              <div class="ticket-top-left">
+                <span class="status-tag upcoming">Upcoming</span>
+                <div class="ticket-title">DevFest Lagos 2026</div>
+              </div>
+              <div class="ticket-thumb">
+                <svg viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="2" y="2" width="6" height="6" rx="1.2" fill="#E8471A"/>
+                  <rect x="10" y="2" width="6" height="6" rx="1.2" fill="#E8471A"/>
+                  <rect x="18" y="2" width="6" height="6" rx="1.2" fill="#E8471A"/>
+                  <rect x="2" y="10" width="6" height="6" rx="1.2" fill="#E8471A"/>
+                  <rect x="18" y="10" width="6" height="6" rx="1.2" fill="#E8471A"/>
+                  <rect x="2" y="18" width="6" height="6" rx="1.2" fill="#E8471A"/>
+                  <rect x="10" y="18" width="6" height="6" rx="1.2" fill="#E8471A"/>
+                  <rect x="18" y="18" width="6" height="6" rx="1.2" fill="#E8471A"/>
+                  <rect x="28" y="2" width="4" height="4" rx="1" fill="#E8471A"/><rect x="34" y="2" width="4" height="4" rx="1" fill="#E8471A"/>
+                  <rect x="40" y="2" width="4" height="4" rx="1" fill="#E8471A"/><rect x="28" y="8" width="4" height="4" rx="1" fill="#E8471A"/>
+                  <rect x="34" y="14" width="4" height="4" rx="1" fill="#E8471A"/><rect x="28" y="20" width="4" height="4" rx="1" fill="#E8471A"/>
+                  <rect x="40" y="20" width="4" height="4" rx="1" fill="#E8471A"/><rect x="2" y="28" width="4" height="4" rx="1" fill="#E8471A"/>
+                  <rect x="8" y="34" width="4" height="4" rx="1" fill="#E8471A"/><rect x="14" y="28" width="4" height="4" rx="1" fill="#E8471A"/>
+                  <rect x="20" y="34" width="4" height="4" rx="1" fill="#E8471A"/><rect x="2" y="40" width="4" height="4" rx="1" fill="#E8471A"/>
+                  <rect x="14" y="40" width="4" height="4" rx="1" fill="#E8471A"/><rect x="28" y="28" width="4" height="4" rx="1" fill="#E8471A"/>
+                  <rect x="34" y="34" width="4" height="4" rx="1" fill="#E8471A"/><rect x="40" y="28" width="4" height="4" rx="1" fill="#E8471A"/>
+                  <rect x="34" y="40" width="4" height="4" rx="1" fill="#E8471A"/><rect x="40" y="40" width="4" height="4" rx="1" fill="#E8471A"/>
+                </svg>
+              </div>
+            </div>
+            <div class="ticket-meta">
+              <div class="ticket-meta-row"><i class="bi bi-calendar3"></i>Jul 19, 2026 · 8:00 AM – 6:00 PM</div>
+              <div class="ticket-meta-row"><i class="bi bi-geo-alt"></i>Google Office, Victoria Island</div>
+            </div>
+          </div>
+          <div class="ticket-footer">
+            <span class="ticket-code">General Admission · TKT-2026-001</span>
+            <div class="ticket-actions">
+              <a href="#" class="btn-download"><i class="bi bi-download"></i> Download</a>
+              <a href="#" class="btn-view-event"><i class="bi bi-box-arrow-up-right"></i> View Event</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Afrobeats Summer Festival -->
+        <div class="ticket-card">
+          <div class="ticket-card-inner">
+            <div class="ticket-top">
+              <div class="ticket-top-left">
+                <span class="status-tag upcoming">Upcoming</span>
+                <div class="ticket-title">Afrobeats Summer Festival 2026</div>
+              </div>
+              <div class="ticket-thumb">
+                <svg viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="2" y="2" width="6" height="6" rx="1.2" fill="#1A1A2E"/>
+                  <rect x="10" y="2" width="6" height="6" rx="1.2" fill="#1A1A2E"/>
+                  <rect x="18" y="2" width="6" height="6" rx="1.2" fill="#1A1A2E"/>
+                  <rect x="2" y="10" width="6" height="6" rx="1.2" fill="#1A1A2E"/>
+                  <rect x="18" y="10" width="6" height="6" rx="1.2" fill="#1A1A2E"/>
+                  <rect x="2" y="18" width="6" height="6" rx="1.2" fill="#1A1A2E"/>
+                  <rect x="10" y="18" width="6" height="6" rx="1.2" fill="#1A1A2E"/>
+                  <rect x="18" y="18" width="6" height="6" rx="1.2" fill="#1A1A2E"/>
+                  <rect x="26" y="4" width="4" height="4" rx="1" fill="#1A1A2E"/><rect x="32" y="4" width="4" height="4" rx="1" fill="#1A1A2E"/>
+                  <rect x="38" y="4" width="4" height="4" rx="1" fill="#1A1A2E"/><rect x="38" y="10" width="4" height="4" rx="1" fill="#1A1A2E"/>
+                  <rect x="26" y="16" width="4" height="4" rx="1" fill="#1A1A2E"/><rect x="32" y="10" width="4" height="4" rx="1" fill="#1A1A2E"/>
+                  <rect x="38" y="16" width="4" height="4" rx="1" fill="#1A1A2E"/><rect x="4" y="26" width="4" height="4" rx="1" fill="#1A1A2E"/>
+                  <rect x="10" y="32" width="4" height="4" rx="1" fill="#1A1A2E"/><rect x="16" y="26" width="4" height="4" rx="1" fill="#1A1A2E"/>
+                  <rect x="4" y="38" width="4" height="4" rx="1" fill="#1A1A2E"/><rect x="16" y="32" width="4" height="4" rx="1" fill="#1A1A2E"/>
+                  <rect x="10" y="38" width="4" height="4" rx="1" fill="#1A1A2E"/><rect x="26" y="26" width="4" height="4" rx="1" fill="#1A1A2E"/>
+                  <rect x="32" y="32" width="4" height="4" rx="1" fill="#1A1A2E"/><rect x="38" y="26" width="4" height="4" rx="1" fill="#1A1A2E"/>
+                  <rect x="26" y="38" width="4" height="4" rx="1" fill="#1A1A2E"/><rect x="38" y="38" width="4" height="4" rx="1" fill="#1A1A2E"/>
+                </svg>
+              </div>
+            </div>
+            <div class="ticket-meta">
+              <div class="ticket-meta-row"><i class="bi bi-calendar3"></i>Jul 12, 2026 · 6:00 PM – 11:59 PM</div>
+              <div class="ticket-meta-row"><i class="bi bi-geo-alt"></i>Eko Convention Centre, Lagos</div>
+            </div>
+          </div>
+          <div class="ticket-footer">
+            <span class="ticket-code">VIP Table · TKT-2026-002</span>
+            <div class="ticket-actions">
+              <a href="#" class="btn-download"><i class="bi bi-download"></i> Download</a>
+              <a href="#" class="btn-view-event"><i class="bi bi-box-arrow-up-right"></i> View Event</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Entrepreneurship Bootcamp -->
+        <div class="ticket-card">
+          <div class="ticket-card-inner">
+            <div class="ticket-top">
+              <div class="ticket-top-left">
+                <span class="status-tag upcoming">Upcoming</span>
+                <div class="ticket-title">Entrepreneurship Bootcamp</div>
+              </div>
+              <div class="ticket-thumb">
+                <svg viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="2" y="2" width="6" height="6" rx="1.2" fill="#374151"/>
+                  <rect x="10" y="2" width="6" height="6" rx="1.2" fill="#374151"/>
+                  <rect x="18" y="2" width="6" height="6" rx="1.2" fill="#374151"/>
+                  <rect x="2" y="10" width="6" height="6" rx="1.2" fill="#374151"/>
+                  <rect x="18" y="10" width="6" height="6" rx="1.2" fill="#374151"/>
+                  <rect x="2" y="18" width="6" height="6" rx="1.2" fill="#374151"/>
+                  <rect x="10" y="18" width="6" height="6" rx="1.2" fill="#374151"/>
+                  <rect x="18" y="18" width="6" height="6" rx="1.2" fill="#374151"/>
+                  <rect x="28" y="4" width="4" height="4" rx="1" fill="#374151"/><rect x="36" y="4" width="4" height="4" rx="1" fill="#374151"/>
+                  <rect x="28" y="12" width="4" height="4" rx="1" fill="#374151"/><rect x="32" y="8" width="4" height="4" rx="1" fill="#374151"/>
+                  <rect x="36" y="12" width="4" height="4" rx="1" fill="#374151"/><rect x="32" y="16" width="4" height="4" rx="1" fill="#374151"/>
+                  <rect x="40" y="8" width="4" height="4" rx="1" fill="#374151"/><rect x="4" y="28" width="4" height="4" rx="1" fill="#374151"/>
+                  <rect x="12" y="28" width="4" height="4" rx="1" fill="#374151"/><rect x="8" y="34" width="4" height="4" rx="1" fill="#374151"/>
+                  <rect x="18" y="30" width="4" height="4" rx="1" fill="#374151"/><rect x="4" y="40" width="4" height="4" rx="1" fill="#374151"/>
+                  <rect x="12" y="40" width="4" height="4" rx="1" fill="#374151"/><rect x="28" y="28" width="4" height="4" rx="1" fill="#374151"/>
+                  <rect x="36" y="28" width="4" height="4" rx="1" fill="#374151"/><rect x="32" y="34" width="4" height="4" rx="1" fill="#374151"/>
+                  <rect x="28" y="40" width="4" height="4" rx="1" fill="#374151"/><rect x="40" y="34" width="4" height="4" rx="1" fill="#374151"/>
+                </svg>
+              </div>
+            </div>
+            <div class="ticket-meta">
+              <div class="ticket-meta-row"><i class="bi bi-calendar3"></i>Jul 5, 2026 · 9:00 AM – 5:00 PM</div>
+              <div class="ticket-meta-row"><i class="bi bi-geo-alt"></i>Co-Creation Hub, Yaba</div>
+            </div>
+          </div>
+          <div class="ticket-footer">
+            <span class="ticket-code">General Admission · TKT-2026-003</span>
+            <div class="ticket-actions">
+              <a href="#" class="btn-download"><i class="bi bi-download"></i> Download</a>
+              <a href="#" class="btn-view-event"><i class="bi bi-box-arrow-up-right"></i> View Event</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- OsunTech Fest -->
+        <div class="ticket-card">
+          <div class="ticket-card-inner">
+            <div class="ticket-top">
+              <div class="ticket-top-left">
+                <span class="status-tag upcoming">Upcoming</span>
+                <div class="ticket-title">OsunTech Fest</div>
+              </div>
+              <div class="ticket-thumb">
+                <svg viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="2" y="2" width="6" height="6" rx="1.2" fill="#6B7280"/>
+                  <rect x="10" y="2" width="6" height="6" rx="1.2" fill="#6B7280"/>
+                  <rect x="18" y="2" width="6" height="6" rx="1.2" fill="#6B7280"/>
+                  <rect x="2" y="10" width="6" height="6" rx="1.2" fill="#6B7280"/>
+                  <rect x="18" y="10" width="6" height="6" rx="1.2" fill="#6B7280"/>
+                  <rect x="2" y="18" width="6" height="6" rx="1.2" fill="#6B7280"/>
+                  <rect x="10" y="18" width="6" height="6" rx="1.2" fill="#6B7280"/>
+                  <rect x="18" y="18" width="6" height="6" rx="1.2" fill="#6B7280"/>
+                  <rect x="28" y="2" width="4" height="4" rx="1" fill="#6B7280"/><rect x="34" y="6" width="4" height="4" rx="1" fill="#6B7280"/>
+                  <rect x="40" y="2" width="4" height="4" rx="1" fill="#6B7280"/><rect x="28" y="10" width="4" height="4" rx="1" fill="#6B7280"/>
+                  <rect x="40" y="10" width="4" height="4" rx="1" fill="#6B7280"/><rect x="34" y="14" width="4" height="4" rx="1" fill="#6B7280"/>
+                  <rect x="28" y="18" width="4" height="4" rx="1" fill="#6B7280"/><rect x="2" y="28" width="4" height="4" rx="1" fill="#6B7280"/>
+                  <rect x="8" y="32" width="4" height="4" rx="1" fill="#6B7280"/><rect x="14" y="26" width="4" height="4" rx="1" fill="#6B7280"/>
+                  <rect x="20" y="32" width="4" height="4" rx="1" fill="#6B7280"/><rect x="2" y="38" width="4" height="4" rx="1" fill="#6B7280"/>
+                  <rect x="14" y="38" width="4" height="4" rx="1" fill="#6B7280"/><rect x="26" y="26" width="4" height="4" rx="1" fill="#6B7280"/>
+                  <rect x="32" y="32" width="4" height="4" rx="1" fill="#6B7280"/><rect x="38" y="26" width="4" height="4" rx="1" fill="#6B7280"/>
+                  <rect x="32" y="38" width="4" height="4" rx="1" fill="#6B7280"/><rect x="38" y="38" width="4" height="4" rx="1" fill="#6B7280"/>
+                </svg>
+              </div>
+            </div>
+            <div class="ticket-meta">
+              <div class="ticket-meta-row"><i class="bi bi-calendar3"></i>Jul 5, 2026 · 9:00 AM – 5:00 PM</div>
+              <div class="ticket-meta-row"><i class="bi bi-geo-alt"></i>Woodif Event Centre, Osogbo, Osun State</div>
+            </div>
+          </div>
+          <div class="ticket-footer">
+            <span class="ticket-code">General Admission · TKT-2026-004</span>
+            <div class="ticket-actions">
+              <a href="#" class="btn-download"><i class="bi bi-download"></i> Download</a>
+              <a href="#" class="btn-view-event"><i class="bi bi-box-arrow-up-right"></i> View Event</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PAST TICKETS -->
+    <section>
+      <div class="section-heading">
+        Past Tickets <span class="count-badge gray">2</span>
+      </div>
+      <div class="past-tickets-grid">
+
+        <div class="past-ticket-card">
+          <div class="past-thumb">
+            <svg viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="5" height="5" rx="1" fill="#9CA3AF"/>
+              <rect x="8" y="2" width="5" height="5" rx="1" fill="#9CA3AF"/>
+              <rect x="14" y="2" width="5" height="5" rx="1" fill="#9CA3AF"/>
+              <rect x="2" y="8" width="5" height="5" rx="1" fill="#9CA3AF"/>
+              <rect x="14" y="8" width="5" height="5" rx="1" fill="#9CA3AF"/>
+              <rect x="2" y="14" width="5" height="5" rx="1" fill="#9CA3AF"/>
+              <rect x="8" y="14" width="5" height="5" rx="1" fill="#9CA3AF"/>
+              <rect x="14" y="14" width="5" height="5" rx="1" fill="#9CA3AF"/>
+              <rect x="22" y="4" width="3" height="3" rx="1" fill="#9CA3AF"/><rect x="28" y="4" width="3" height="3" rx="1" fill="#9CA3AF"/>
+              <rect x="34" y="4" width="3" height="3" rx="1" fill="#9CA3AF"/><rect x="22" y="10" width="3" height="3" rx="1" fill="#9CA3AF"/>
+              <rect x="34" y="10" width="3" height="3" rx="1" fill="#9CA3AF"/><rect x="2" y="22" width="3" height="3" rx="1" fill="#9CA3AF"/>
+              <rect x="8" y="28" width="3" height="3" rx="1" fill="#9CA3AF"/><rect x="14" y="22" width="3" height="3" rx="1" fill="#9CA3AF"/>
+              <rect x="2" y="34" width="3" height="3" rx="1" fill="#9CA3AF"/><rect x="14" y="34" width="3" height="3" rx="1" fill="#9CA3AF"/>
+              <rect x="22" y="22" width="3" height="3" rx="1" fill="#9CA3AF"/><rect x="28" y="28" width="3" height="3" rx="1" fill="#9CA3AF"/>
+              <rect x="34" y="22" width="3" height="3" rx="1" fill="#9CA3AF"/><rect x="28" y="34" width="3" height="3" rx="1" fill="#9CA3AF"/>
+              <rect x="34" y="34" width="3" height="3" rx="1" fill="#9CA3AF"/>
+            </svg>
+          </div>
+          <div class="past-info">
+            <h6>Lagos Tech Summit 2025</h6>
+            <small>Aug 18, 2025</small>
+            <span class="status-tag past">Past</span>
+          </div>
+        </div>
+
+        <div class="past-ticket-card">
+          <div class="past-thumb">
+            <svg viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="5" height="5" rx="1" fill="#D1D5DB"/>
+              <rect x="8" y="2" width="5" height="5" rx="1" fill="#D1D5DB"/>
+              <rect x="14" y="2" width="5" height="5" rx="1" fill="#D1D5DB"/>
+              <rect x="2" y="8" width="5" height="5" rx="1" fill="#D1D5DB"/>
+              <rect x="14" y="8" width="5" height="5" rx="1" fill="#D1D5DB"/>
+              <rect x="2" y="14" width="5" height="5" rx="1" fill="#D1D5DB"/>
+              <rect x="8" y="14" width="5" height="5" rx="1" fill="#D1D5DB"/>
+              <rect x="14" y="14" width="5" height="5" rx="1" fill="#D1D5DB"/>
+              <rect x="22" y="2" width="3" height="3" rx="1" fill="#D1D5DB"/><rect x="30" y="2" width="3" height="3" rx="1" fill="#D1D5DB"/>
+              <rect x="26" y="6" width="3" height="3" rx="1" fill="#D1D5DB"/><rect x="34" y="6" width="3" height="3" rx="1" fill="#D1D5DB"/>
+              <rect x="22" y="10" width="3" height="3" rx="1" fill="#D1D5DB"/><rect x="30" y="10" width="3" height="3" rx="1" fill="#D1D5DB"/>
+              <rect x="4" y="22" width="3" height="3" rx="1" fill="#D1D5DB"/><rect x="10" y="26" width="3" height="3" rx="1" fill="#D1D5DB"/>
+              <rect x="16" y="22" width="3" height="3" rx="1" fill="#D1D5DB"/><rect x="4" y="32" width="3" height="3" rx="1" fill="#D1D5DB"/>
+              <rect x="16" y="32" width="3" height="3" rx="1" fill="#D1D5DB"/><rect x="22" y="22" width="3" height="3" rx="1" fill="#D1D5DB"/>
+              <rect x="28" y="28" width="3" height="3" rx="1" fill="#D1D5DB"/><rect x="34" y="22" width="3" height="3" rx="1" fill="#D1D5DB"/>
+              <rect x="22" y="34" width="3" height="3" rx="1" fill="#D1D5DB"/><rect x="34" y="34" width="3" height="3" rx="1" fill="#D1D5DB"/>
+            </svg>
+          </div>
+          <div class="past-info">
+            <h6>Naija Art Weekend 2025</h6>
+            <small>Mar 14, 2025</small>
+            <span class="status-tag past">Past</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <h3>Evemantik</h3>
+      <p>Manage events, sell tickets, and connect with trusted vendors all in one place</p>
+      <div class="footer-email-row">
+        <input class="footer-email-input" type="email" placeholder="Your Email" aria-label="Email address"/>
+        <button class="btn-subscribe">Subscribe</button>
+      </div>
+    </div>
+    <div class="footer-nav">
+      <h6>Company</h6>
+      <a href="#" class="footer-link-btn">Homepage</a>
+      <a href="#" class="footer-link-btn">About Us</a>
+      <a href="#" class="footer-link-btn">How it works</a>
+    </div>
+    <div>
+      <h6 style="font-size:0.82rem;font-weight:600;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:14px;">Follow Us</h6>
+      <div class="footer-social">
+        <a href="#" class="social-link"><div class="social-icon x"><i class="bi bi-twitter-x" style="color:white;font-size:0.9rem;"></i></div><span>X (Twitter)</span></a>
+        <a href="#" class="social-link"><div class="social-icon fb"><i class="bi bi-facebook" style="color:white;font-size:0.9rem;"></i></div><span>Facebook</span></a>
+        <a href="#" class="social-link"><div class="social-icon ig"><i class="bi bi-instagram" style="color:white;font-size:0.9rem;"></i></div><span>Instagram</span></a>
+        <a href="#" class="social-link"><div class="social-icon li"><i class="bi bi-linkedin" style="color:white;font-size:0.9rem;"></i></div><span>LinkedIn</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>2026 Evemantik. All rights reserved</span>
+    <div class="footer-bottom-links">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms and Conditions</a>
+      <a href="#">Contact Support</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const hamburger = document.getElementById('hamburgerBtn');
+  const sidebar   = document.getElementById('sidebar');
+  const overlay   = document.getElementById('sidebarOverlay');
+  function openSidebar()  { sidebar.classList.add('open');    overlay.classList.add('visible'); }
+  function closeSidebar() { sidebar.classList.remove('open'); overlay.classList.remove('visible'); }
+  hamburger.addEventListener('click', () => sidebar.classList.contains('open') ? closeSidebar() : openSidebar());
+  overlay.addEventListener('click', closeSidebar);
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => { if (window.innerWidth < 992) closeSidebar(); });
+  });
+</script>
+</body>
+</html>
